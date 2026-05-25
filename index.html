@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blood Physiology – MCQ Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #141927;
+    --surface2: #1c2436;
+    --border: #2a3450;
+    --red: #e8445a;
+    --red-dim: rgba(232,68,90,0.15);
+    --green: #2ecc8b;
+    --green-dim: rgba(46,204,139,0.12);
+    --blue: #4a8fff;
+    --blue-dim: rgba(74,143,255,0.12);
+    --yellow: #f5c542;
+    --text: #e8eaf0;
+    --text-muted: #7a8aaa;
+    --radius: 14px;
+    --transition: 0.22s cubic-bezier(.4,0,.2,1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d1525 0%, #1a1030 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(232,68,90,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #fff 30%, var(--red) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 6px; }
+  .stats-row {
+    display: flex; justify-content: center; gap: 28px;
+    margin-top: 18px; flex-wrap: wrap;
+  }
+  .stat-box {
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 22px;
+    min-width: 90px;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--red); font-family: 'JetBrains Mono', monospace; }
+  .stat-lbl { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── HOME ── */
+  #home { padding: 32px 16px 60px; max-width: 860px; margin: 0 auto; }
+  .section-title {
+    font-size: 1rem; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--text-muted); text-transform: uppercase;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 36px; }
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transition: var(--transition);
+    transform-origin: bottom;
+  }
+  .cat-card:hover { border-color: var(--red); background: var(--surface2); transform: translateY(-2px); }
+  .cat-card:hover::before { transform: scaleY(1); }
+  .cat-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+  .cat-count { font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .cat-progress { height: 3px; background: var(--border); border-radius: 999px; margin-top: 12px; overflow: hidden; }
+  .cat-progress-fill { height: 100%; background: var(--red); border-radius: 999px; transition: width 0.5s ease; }
+
+  .mode-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .mode-btn {
+    flex: 1; min-width: 180px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text);
+    text-align: left;
+  }
+  .mode-btn:hover { border-color: var(--blue); background: var(--surface2); }
+  .mode-icon { font-size: 1.6rem; }
+  .mode-title { font-weight: 600; font-size: 0.95rem; }
+  .mode-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── QUIZ ── */
+  #quiz { display: none; padding: 0 16px 60px; max-width: 760px; margin: 0 auto; }
+  .quiz-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 0 20px;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .back-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 8px;
+    padding: 7px 14px; cursor: pointer; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 6px;
+    transition: var(--transition); font-family: 'Sora', sans-serif;
+  }
+  .back-btn:hover { border-color: var(--text-muted); color: var(--text); }
+  .quiz-meta { font-size: 0.82rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .timer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--yellow);
+    letter-spacing: 0.05em;
+  }
+  .timer.urgent { color: var(--red); animation: pulse 0.8s infinite alternate; }
+  @keyframes pulse { to { opacity: 0.5; } }
+
+  .progress-bar { height: 4px; background: var(--border); border-radius: 999px; margin-bottom: 28px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--blue)); border-radius: 999px; transition: width 0.4s ease; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 28px 24px;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .q-num { font-size: 0.75rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 10px; letter-spacing: 0.06em; }
+  .q-text { font-size: 1.05rem; font-weight: 600; line-height: 1.6; margin-bottom: 22px; color: var(--text); }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-dim); }
+  .option-btn .letter {
+    min-width: 26px; height: 26px;
+    border-radius: 7px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0; margin-top: 1px;
+    transition: var(--transition);
+  }
+  .option-btn.correct { border-color: var(--green); background: var(--green-dim); }
+  .option-btn.correct .letter { background: var(--green); color: #000; }
+  .option-btn.wrong { border-color: var(--red); background: var(--red-dim); }
+  .option-btn.wrong .letter { background: var(--red); color: #fff; }
+  .option-btn.dimmed { opacity: 0.45; }
+  .option-btn:disabled { cursor: default; }
+
+  .q-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 22px; gap: 12px; flex-wrap: wrap;
+  }
+  .feedback-pill {
+    font-size: 0.82rem; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px;
+    display: none;
+  }
+  .feedback-pill.correct { background: var(--green-dim); color: var(--green); border: 1px solid var(--green); display: block; }
+  .feedback-pill.wrong { background: var(--red-dim); color: var(--red); border: 1px solid var(--red); display: block; }
+
+  .nav-btns { display: flex; gap: 10px; }
+  .btn {
+    border: none; border-radius: 10px;
+    padding: 10px 22px; cursor: pointer;
+    font-family: 'Sora', sans-serif; font-weight: 600; font-size: 0.9rem;
+    transition: var(--transition);
+  }
+  .btn-primary { background: var(--red); color: #fff; }
+  .btn-primary:hover { background: #c8374b; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--text-muted); }
+
+  /* ── RESULTS ── */
+  #results { display: none; padding: 40px 16px 80px; max-width: 680px; margin: 0 auto; text-align: center; }
+  .result-trophy { font-size: 3.5rem; margin-bottom: 16px; }
+  .result-score {
+    font-size: 3.5rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    background: linear-gradient(90deg, var(--green) 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .result-label { color: var(--text-muted); margin-top: 4px; font-size: 0.9rem; }
+  .result-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin: 28px 0;
+  }
+  .result-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+  .result-cell .val { font-size: 1.5rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .result-cell .lbl { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 4px; }
+  .result-cell.c { color: var(--green); }
+  .result-cell.w { color: var(--red); }
+  .result-cell.t { color: var(--yellow); }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+
+  /* ── REVIEW ── */
+  #review { display: none; padding: 24px 16px 80px; max-width: 780px; margin: 0 auto; }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .review-item.r-correct { border-left: 3px solid var(--green); }
+  .review-item.r-wrong { border-left: 3px solid var(--red); }
+  .review-q { font-weight: 600; font-size: 0.92rem; margin-bottom: 12px; }
+  .review-opt { font-size: 0.85rem; padding: 6px 10px; border-radius: 7px; margin-bottom: 5px; }
+  .review-opt.ro-correct { background: var(--green-dim); color: var(--green); }
+  .review-opt.ro-wrong { background: var(--red-dim); color: var(--red); }
+  .review-opt.ro-neutral { color: var(--text-muted); }
+  .review-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .badge-your { background: rgba(74,143,255,0.2); color: var(--blue); }
+  .badge-correct { background: var(--green-dim); color: var(--green); }
+
+  /* responsive */
+  @media(max-width:500px){
+    .q-card{ padding:20px 16px; }
+    .result-grid{ grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🩸 Blood Physiology – MCQ Practice</h1>
+  <p>Master blood physiology with comprehensive question bank</p>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="totalQNum">0</div><div class="stat-lbl">Questions</div></div>
+    <div class="stat-box"><div class="stat-num" id="catNum">0</div><div class="stat-lbl">Categories</div></div>
+    <div class="stat-box"><div class="stat-num" id="doneNum">0</div><div class="stat-lbl">Completed</div></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="section-title">📚 Select a Category</div>
+  <div class="cat-grid" id="catGrid"></div>
+
+  <div class="section-title">🎯 Practice Mode</div>
+  <div class="mode-row">
+    <button class="mode-btn" onclick="startMode('random')">
+      <span class="mode-icon">🎲</span>
+      <div><div class="mode-title">Random Practice</div><div class="mode-sub">Mix of all categories</div></div>
+    </button>
+    <button class="mode-btn" onclick="startMode('test')">
+      <span class="mode-icon">📝</span>
+      <div><div class="mode-title">Test Mode</div><div class="mode-sub">Timed assessment</div></div>
+    </button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-topbar">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div class="quiz-meta" id="quizMeta">Category • 1/10</div>
+    <div class="timer" id="timer" style="display:none">00:00</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="q-card">
+    <div class="q-num" id="qNum">Question 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="q-actions">
+      <div class="feedback-pill" id="feedbackPill"></div>
+      <div class="nav-btns">
+        <button class="btn btn-secondary" id="prevBtn" onclick="prevQ()" style="display:none">Previous</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQ()">Next Question</button>
+        <button class="btn btn-primary" id="submitBtn" onclick="submitQuiz()" style="display:none">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="result-trophy" id="trophy">🎉</div>
+  <div class="result-score" id="scoreDisplay">0%</div>
+  <div class="result-label">Quiz Complete!</div>
+  <div class="result-grid">
+    <div class="result-cell c"><div class="val" id="correctCount">0</div><div class="lbl">Correct</div></div>
+    <div class="result-cell w"><div class="val" id="wrongCount">0</div><div class="lbl">Incorrect</div></div>
+    <div class="result-cell t"><div class="val" id="timeTaken">00:00</div><div class="lbl">Time Taken</div></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn btn-secondary" onclick="reviewAnswers()">Review Answers</button>
+    <button class="btn btn-primary" onclick="goHome()">Back to Home</button>
+  </div>
+</div>
+
+<!-- REVIEW -->
+<div id="review">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+    <div style="font-size:1.1rem; font-weight:700;">Review Answers</div>
+    <button class="btn btn-secondary" onclick="showResults()">← Back to Results</button>
+  </div>
+  <div id="reviewContainer"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+const CATEGORIES = {
+  "Blood Basics & Composition": [
+    { q:"What is the volume of blood in a healthy person (in liters)?", opts:["3-4","5-6","7-8","9-10","11-14"], ans:1 },
+    { q:"What is normal hematocrit?", opts:["20-25","30-35","40-45","50-55","60-65"], ans:2 },
+    { q:"What is normal osmotic pressure of blood (in atmospheres)?", opts:["55-65","66-76","77-87","88-98","9.9-10.9"], ans:1 },
+    { q:"What is normal pH of the blood?", opts:["6.35-6.45","6.55-6.65","7.35-7.45","7.55-7.65","8.35-8.45"], ans:2 },
+    { q:"What is normal oncotic blood pressure (in mm Hg)?", opts:["10-15","15-20","25-30","35-40","45-50"], ans:2 },
+    { q:"What is the concentration of isotonic NaCl solution?", opts:["5%","3%","1%","0.9%","0.75%"], ans:3 },
+    { q:"What solutions are called hypotonic?", opts:["Solutions with reduced protein vs blood plasma","Solutions with reduced albumins vs blood plasma","Solutions with reduced concentration of ions vs blood plasma","Solutions with reduced concentration of cations","Solutions with reduced concentration of anions"], ans:2 },
+    { q:"What is normal total protein content in the blood plasma (g/l)?", opts:["3.0-3.3","25-30","30-34","37-41","67-75"], ans:4 },
+    { q:"What is normal content of fibrinogen in the blood plasma (g/l)?", opts:["3.0-3.3","25-30","30-34","37-41","67-75"], ans:0 },
+    { q:"What is normal albumin content in the blood plasma (g/l)?", opts:["3.0-3.3","20-25","25-40","37-41","67-75"], ans:3 },
+    { q:"The body of an adult contains blood:", opts:["2-3 l (2-4%)","4.5-6 l (6-8%)","9-9.5 l (9-12%)","10-14 l (13-15%)","17-19 l (16-18%)"], ans:1 },
+    { q:"Blood serum is different from blood plasma in that it:", opts:["Has no fibrinogen","Has no shaped elements","Has no albumins","Has no globulins","Has no antibodies"], ans:0 },
+    { q:"Blood plasma is different from blood serum in:", opts:["Fibrinogen is present in plasma unlike serum","Absence of fibrinogen in plasma as opposed to serum","Presence of albumins in plasma as opposed to serum","Plasminogen in plasma unlike serum","Different osmotic pressure"], ans:0 },
+    { q:"The hematocrit of blood in a norm is:", opts:["0.1-2 g/l","40-45","130-160 g/l","80-120 g/l","120-140 g/l"], ans:1 },
+    { q:"What is the main function of blood?", opts:["Trophic","Transport","Protective","Regulatory","All of the above"], ans:4 },
+  ],
+  "Buffer Systems & pH": [
+    { q:"Which is NOT a buffer system of the blood?", opts:["Bicarbonate buffer system","Phosphate buffer system","Protein buffer system","Ammonia buffer system","Hemoglobin buffer system"], ans:3 },
+    { q:"Which buffer system is the most powerful?", opts:["Bicarbonate buffer system","Phosphate buffer system","Protein buffer system","Ammonia buffer system","Hemoglobin buffer system"], ans:4 },
+    { q:"The pH value in arterial blood is:", opts:["pH 5","pH 3","pH 7.4","pH 1.0","pH 6.0"], ans:2 },
+    { q:"The pH value in venous blood is:", opts:["pH 5","pH 3","pH 7.4","pH 1.0","pH 6.0"], ans:2 },
+    { q:"When the pH of the blood is shifted, self-regulation mechanisms triggered include:", opts:["Buffer systems of blood","Change in lung function","Changes in kidney function","Perspiration","All of the above"], ans:4 },
+    { q:"The change in acid-base index is perceived by:", opts:["Osmoreceptors","Baroreceptors","Volumoreceptors","Chemoreceptors","Mechanoreceptors"], ans:3 },
+    { q:"The most important organs ensuring constancy of blood pH are:", opts:["Lungs and kidneys","Heart and liver","Stomach and intestines","Bones and muscles","Mucous membranes and skin"], ans:0 },
+    { q:"Plasma proteins affect the homeostatic blood index:", opts:["Oncotic pressure","Glucose level in blood","Blood temperature","Nutrient levels","Blood volume"], ans:0 },
+  ],
+  "Red Blood Cells & Hemoglobin": [
+    { q:"What is NOT characteristic of the red blood cell?", opts:["No nucleus","Positive charge of outer surface membrane","Biconcave shape","Low permeability for K+ and Na+","High permeability for bicarbonate and chloride anions"], ans:1 },
+    { q:"What is the value of ESR in women normally (mm/h)?", opts:["1-5","1-10","2-10","2-15","12-18"], ans:3 },
+    { q:"What is normal total protein content in blood plasma (g/l)?", opts:["3.0-3.3","25-30","30-34","37-41","67-75"], ans:4 },
+    { q:"Normal range of red blood cells in men (×10¹²/l):", opts:["2.5-3.6","3.7-4.7","4.0-5.0","4.5-5.5","5.5-6.5"], ans:3 },
+    { q:"Normal range of red blood cells in women (×10¹²/l):", opts:["2.5-3.6","3.7-4.7","4.0-5.0","4.5-5.5","5.5-6.5"], ans:1 },
+    { q:"What is the content of hemoglobin in a healthy man (g/l)?", opts:["90-100","110-130","120-140","130-160","140-170"], ans:3 },
+    { q:"What is the content of hemoglobin in a healthy woman (g/l)?", opts:["90-100","110-130","120-140","130-160","140-170"], ans:2 },
+    { q:"What red blood cells are called hypochromic?", opts:["Containing reduced CO₂","Containing reduced O₂","Containing reduced hemoglobin","Having size below average","Having low lipolytic coefficient"], ans:2 },
+    { q:"Where are erythropoietins mainly synthesized (90%)?", opts:["Kidneys","Red bone marrow","Liver","Spleen","Lymph nodes"], ans:0 },
+    { q:"What factor leads to a sharp increase in erythropoietin production?", opts:["Increased renal blood flow","Reducing sodium ions in tubular liquid","Increasing parasympathetic tone","Reduction of thyroid hormones","Hypoxia of the kidney"], ans:4 },
+    { q:"Blood picture characterized by increase in red blood cells is called:", opts:["Leukopenia","Leukocytosis","Erythropoiesis","Erythrocytosis","Anemia"], ans:3 },
+    { q:"Blood picture characterized by decrease in red blood cells is called:", opts:["Leukopenia","Leukocytosis","Erythropoiesis","Erythrocytosis","Erythropenia"], ans:4 },
+    { q:"The ability of red blood cells to settle is characterized by the term:", opts:["ESR","Hematocrit","Plasticity","Erythrocytosis","Anemia"], ans:0 },
+    { q:"The ability of red blood cells to reversible deformation is:", opts:["ESR","Hematocrit","Plasticity","Erythrocytosis","Anemia"], ans:2 },
+    { q:"The ability of red blood cells to stick is called:", opts:["Agglutination","Hematocrit","Plasticity","Erythrocytosis","Anemia"], ans:0 },
+    { q:"The ability of red blood cells to destruction is called:", opts:["Hemolysis","Hematocrit","Plasticity","Erythrocytosis","Anemia"], ans:0 },
+    { q:"Increasing which organic product leads to increase in ESR?", opts:["Albumins","Hemoglobin","Low density lipoproteins","High-density lipoproteins","Fibrinogen"], ans:4 },
+    { q:"The normal lipolytic coefficient (cholesterol:lecithin in erythrocyte membrane)?", opts:["1.0","0.9","0.8","0.75","0.7"], ans:1 },
+    { q:"The main function of red blood cells:", opts:["Transport O₂ from lungs to tissues and CO₂ from tissues to lungs","Transport of hormones","Ensuring glucose metabolism","Involved in synthesis of prothrombin","Transport of fat molecules"], ans:0 },
+    { q:"Lifetime of red blood cells:", opts:["Few hours to 5 days","90-120 days","1-2 weeks","Several months to 5 years","Not more than one year"], ans:1 },
+    { q:"The term for compound of hemoglobin with O₂:", opts:["Oxyhemoglobin","ESR","Hematocrit","Amount of hemoglobin","Carboxyhemoglobin"], ans:0 },
+    { q:"The term for compound of hemoglobin with CO₂:", opts:["Oxyhemoglobin","ESR","Hematocrit","Amount of hemoglobin","Carbohemoglobin"], ans:4 },
+    { q:"Respiratory function of blood is provided mainly by:", opts:["Heparin","Plasma","Prothrombin","Hemoglobin","Fibrinogen"], ans:3 },
+    { q:"The value of the color index of blood of an adult:", opts:["0.65-0.75","0.85-1.0","0.9-1.3","1.5-2.0","2.1-2.5"], ans:1 },
+    { q:"The mediator carrying out nervous and hormonal effects on erythropoiesis is:", opts:["Internal factor (biermerin)","Vitamin B12","Erythropoietin","Folic acid","Nicotinic acid"], ans:2 },
+    { q:"Hormones that stimulate erythropoiesis are:", opts:["Thyroxine, androgens, glucocorticoids, adrenaline","Female sex hormones, secretin, enterogastrone","ADH, gastrin, vasopressin","Insulin, cholecystokinin, tiroliberin","Oxytocin, pancreozymin, histamine"], ans:0 },
+    { q:"Iron in erythropoiesis is necessary for:", opts:["Vitamin C absorption","Synthesis of heme","Synthesis of globin","Folic acid activation","Absorption of vitamin B12"], ans:1 },
+    { q:"A solution with a lower osmotic pressure than blood causes:", opts:["Mechanical hemolysis","Biological hemolysis","Osmotic hemolysis","Chemical hemolysis","Thermal hemolysis"], ans:2 },
+    { q:"When blood is shaken, destruction of RBCs is called:", opts:["Mechanical hemolysis","Biological hemolysis","Osmotic hemolysis","Chemical hemolysis","Thermal hemolysis"], ans:0 },
+    { q:"When blood is frozen, destruction of RBCs is called:", opts:["Mechanical hemolysis","Biological hemolysis","Osmotic hemolysis","Chemical hemolysis","Thermal hemolysis"], ans:4 },
+    { q:"Destruction of erythrocyte membrane releasing hemoglobin is called:", opts:["Plasmolysis","Fibrinolysis","Hemostasis","Hemolysis","Lysis"], ans:3 },
+  ],
+  "Leukocytes & Immunity": [
+    { q:"Normal number of leukocytes in blood (×10⁹/l):", opts:["3-5","3-6","4-6","4-9","5-10"], ans:3 },
+    { q:"What is the content of neutrophils in leukocyte formula normally (%)?", opts:["22-26","34-43","40-45","46-76","52-84"], ans:3 },
+    { q:"What function does NOT involve white blood cells?", opts:["Phagocytic","Regenerative","Production of antibodies","Transport","Stabilization of acid-base balance"], ans:4 },
+    { q:"What is the main function of monocytes in inflammation?", opts:["Phagocytosis","Isolation of antibodies to pathogens","Activation of neutrophils","Activation of basophils","Histamine selection"], ans:0 },
+    { q:"Blood picture characterized by increase in leukocytes:", opts:["Leukopenia","Leukocytosis","Erythropoiesis","Erythrocytosis","Anemia"], ans:1 },
+    { q:"Blood picture characterized by decrease in leukocytes:", opts:["Leukopenia","Leukocytosis","Erythropoiesis","Erythrocytosis","Anemia"], ans:0 },
+    { q:"Granulocytes include:", opts:["Neutrophils, eosinophils, basophils","Monocytes","T-lymphocytes, B-lymphocytes","Platelets","Erythrocytes, reticulocytes"], ans:0 },
+    { q:"Agranulocytes are:", opts:["Neutrophils, eosinophils, basophils","Monocytes, T-lymphocytes, B-lymphocytes","Platelets","Erythrocytes","Reticulocytes"], ans:1 },
+    { q:"T-lymphocytes in protective reactions provide:", opts:["Leukopenia","Leukocytosis","Cellular immunity","Hemolysis","Humoral immunity"], ans:2 },
+    { q:"B-lymphocytes in protective reactions provide:", opts:["Leukopenia","Leukocytosis","Cellular immunity","Hemolysis","Humoral immunity"], ans:4 },
+    { q:"Eosinophils carry out protective function by participating in:", opts:["Allergic reactions","Immunological reactions","Inflammatory reaction","Coagulation and fibrinolysis","All of the above"], ans:4 },
+    { q:"Basophils carry out protective function by participating in:", opts:["Allergic reactions","Immunological reactions","Inflammatory reaction","Coagulation and fibrinolysis","All of the above"], ans:4 },
+    { q:"Neutrophils carry out protective function by participating in:", opts:["Allergic reactions","Immunological reactions","Inflammatory reaction","Coagulation and fibrinolysis","All of the above"], ans:4 },
+    { q:"The main function of neutrophils is:", opts:["Synthesis and secretion of heparin, histamine, serotonin","Phagocytosis of microorganisms","Phagocytosis of mast cell granules","Regulation of blood aggregation","Regulation of vascular tone"], ans:1 },
+    { q:"In leukocyte formula, percentage of neutrophils is:", opts:["46-76%","1-5%","0-1%","2-10%","18-40%"], ans:0 },
+    { q:"In leukocyte formula, percentage of basophils is:", opts:["46-76%","1-5%","0-1%","2-10%","18-40%"], ans:2 },
+    { q:"In leukocyte formula, percentage of eosinophils is:", opts:["46-76%","1-5%","0-1%","2-10%","18-40%"], ans:1 },
+    { q:"In leukocyte formula, percentage of lymphocytes is:", opts:["46-76%","1-5%","0-1%","2-10%","18-40%"], ans:4 },
+    { q:"In leukocyte formula, percentage of monocytes is:", opts:["46-76%","1-5%","0-1%","2-10%","18-40%"], ans:3 },
+    { q:"The percentage of individual forms of leukocytes is called:", opts:["Color indicator","Hematocrit number","Leukocyte formula","Nuclear index","Osmotic resistance"], ans:2 },
+    { q:"Leukopenia is:", opts:["Leukocyte count less than 4 G/l","Leukocyte count is 9 G/l","Count more than 4 G/l","Count greater than 9 G/l","Count 10 G/l"], ans:0 },
+    { q:"Increased leukocyte content in peripheral blood is:", opts:["Leukopoiesis","Leukopenia","Leukemia","Thrombocytosis","Leukocytosis"], ans:4 },
+    { q:"White blood cells have physiological properties ensuring protective functions:", opts:["Phagocytosis","Amoeboid mobility","Migration","Penetrating capillary wall","All of the above"], ans:4 },
+    { q:"Antibodies in plasma and phagocytic activity of leukocytes provide the function:", opts:["Trophic","Transport","Respiratory","Protective","Plastic"], ans:3 },
+    { q:"Antibodies providing humoral immune protection are proteins of the fraction:", opts:["Albumins","Gamma globulins","Fibrinogens","Plasmins","Antihemophilic globulin"], ans:1 },
+  ],
+  "Platelets & Hemostasis": [
+    { q:"Blood picture characterized by decrease in platelets:", opts:["Thrombocytopenia","Leukocytosis","Thrombocytosis","Erythrocytosis","Anemia"], ans:0 },
+    { q:"The ability of platelets to stick with each other:", opts:["Aggregation","Adhesion","Plasticity","Erythrocytosis","Anemia"], ans:0 },
+    { q:"The ability of platelets to adhere to damaged vascular wall:", opts:["Aggregation","Adhesion","Plasticity","Erythrocytosis","Anemia"], ans:1 },
+    { q:"The ability of platelets to rapid destruction releasing coagulation factors:", opts:["Aggregation","Adhesion","Plasticity","Erythrocytosis","Viscous metamorphosis"], ans:4 },
+    { q:"Platelet adhesion provides the blood function called:", opts:["Hemostatic","Homeostatic","Trophic","Buffer","Transport"], ans:0 },
+    { q:"Platelet aggregation provides the blood function called:", opts:["Hemostatic","Homeostatic","Trophic","Buffer","Transport"], ans:0 },
+    { q:"Normal number of platelets in blood:", opts:["4-5×10¹²/l","180-400×10⁶/l","4-11×10⁶/l","10-15×10⁶/l","39-47×10¹²/l"], ans:1 },
+    { q:"Indicator of vascular-platelet hemostasis is:", opts:["Blood clotting time","Standard bleeding time","ESR","Color index","Prothrombin index"], ans:1 },
+    { q:"Mechanisms of vascular-platelet hemostasis include:", opts:["Prothrombinase formation","Formation of thrombin","Platelet adhesion","Vasodilatation","Formation of plasmin"], ans:2 },
+    { q:"Phase of vascular-platelet hemostasis is:", opts:["Formation of fibrin","Formation of thrombin","Erythrocyte sedimentation","Platelet aggregation","Hemolysis"], ans:3 },
+    { q:"The main mechanism of hemostasis in small vessels:", opts:["Endothelial","Vascular-platelet","Short","Coagulative","Reflex"], ans:1 },
+    { q:"The main mechanism of stopping bleeding in medium veins:", opts:["Endothelial","Vascular-platelet","Short","Coagulative","Reflex"], ans:3 },
+    { q:"What is platelet aggregation?", opts:["Compaction of platelet thrombus","Adhesion of platelets to injury site","Dissolution of blood clot","Gluing platelets and forming platelet thrombus","Transfer of fibrin monomer to polymer"], ans:3 },
+    { q:"What is adhesion?", opts:["Compaction of platelet thrombus","Adhesion of platelets to site of injury","Dissolution of blood clot","Conversion of plasminogen into plasmin","Breakdown of fibrin"], ans:1 },
+    { q:"Vascular-platelet hemostasis is provided by:", opts:["Endothelial factors","Platelets","Leukocytes","Erythrocytes","Calcium ion"], ans:1 },
+    { q:"Vascular-platelet stage of hemostasis leads to formation of:", opts:["Endothelial factors","White blood clot (platelet plug)","Fibrin clot","Urokinase","Prothrombinase activation"], ans:1 },
+    { q:"List all phases of vascular-platelet hemostasis:", opts:["Adhesion, aggregation, retraction","Vasoconstriction, adhesion, aggregation, retraction","Hemolysis, adhesion, retraction","Vasoconstriction, adhesion, synthesis of fibrinogen","Vasoconstriction, formation of prothrombinase, retraction"], ans:1 },
+  ],
+  "Coagulation & Anticoagulation": [
+    { q:"Coagulation is provided by:", opts:["Cascade activation of coagulation factors","Activation of fibrinolysis","Formation of antithrombin III","Elevated ESR","Hemolysis of red blood cells"], ans:0 },
+    { q:"The anti-clotting function of blood provides:", opts:["Cascade activation of coagulation factors","Dissolving clot and restoring vessel lumen","Maintaining blood liquid and limiting clot spread","Under osmotic pressure","Regulation of erythropoiesis"], ans:2 },
+    { q:"Factors of blood clotting include:", opts:["Heparin","Serotonin","Fibrinolysin","Prothrombin","Plasmin"], ans:3 },
+    { q:"In the first phase of coagulation hemostasis:", opts:["Synthesis of fibrinogen in liver","Formation of fibrin","Retraction of fibrin clot","Formation of thrombin","Prothrombinase formation"], ans:4 },
+    { q:"As a result of the second phase of coagulation hemostasis:", opts:["Synthesis of fibrinogen in liver","Prothrombinase formation","Formation of fibrin","Retraction of fibrin clot","Formation of thrombin"], ans:4 },
+    { q:"The result of the third phase of coagulation hemostasis:", opts:["Synthesis of fibrinogen in liver","Prothrombinase formation","Formation of thrombin","Formation of fibrin","Fibrinolysis"], ans:3 },
+    { q:"For all phases of hemocoagulation, which ions are necessary?", opts:["Sodium","Potassium","Fluorine","Magnesium","Calcium"], ans:4 },
+    { q:"Correct sequence of coagulation hemostasis:", opts:["Thrombin → prothrombinase → fibrin","Prothrombinase → thrombin → fibrin","Fibrin → thrombin → prothrombinase","Fibrinolysis → thrombin → prothrombinase","Prothrombinase → fibrin → thrombin"], ans:1 },
+    { q:"Substances that block phases of blood coagulation are called:", opts:["Coagulants","Antibodies","Hematopoietic","Antigens","Anticoagulants"], ans:4 },
+    { q:"An anticoagulant is:", opts:["Heparin","Fibrinolysin","Vitamin K","Calcium chloride","Sodium chloride"], ans:0 },
+    { q:"For determining ESR an anticoagulant used is:", opts:["Fibrinogen","Sodium citrate","Plasmin","Calcium chloride","Sodium chloride"], ans:1 },
+    { q:"In mast cells and basophils produced anticoagulant:", opts:["Plasmin","Heparin","Thrombin","Thromboplastin","Hirudin"], ans:1 },
+    { q:"In a patient with hemophilia:", opts:["Bleeding time increased, clotting time changed little","Clotting time increased, bleeding time unchanged","Both increased to same extent","Both within normal limits","Both significantly reduced"], ans:1 },
+    { q:"Prothrombin is formed in:", opts:["Red bone marrow","Erythrocytes","Liver","Platelets","Stomach"], ans:2 },
+    { q:"The external pathway of activation of coagulation stage begins:", opts:["Damage to tissues and vascular wall","Formation of thrombin in blood","Dissolution of fibrin clot","Formation of blood plasmin","Prothrombinase activation"], ans:0 },
+    { q:"Coagulation stage of hemostasis leads to formation of:", opts:["Endothelial factors","White blood clot (platelet plug)","Fibrin clot","Increased urokinase","Prothrombinase activation"], ans:2 },
+    { q:"Formation of prothrombinase at coagulation hemostasis provides:", opts:["Viscous metamorphosis of platelets","Platelet adhesion and aggregation","Activation of fibrinolysis system","Transformation of prothrombin to thrombin","Transformation of fibrinogen to fibrin"], ans:3 },
+    { q:"The factor contributing to transformation of prothrombin to thrombin:", opts:["Prothrombinase formation","Chain sequential activation of clotting factors","Ions Ca","Activation of antithrombin III","Damage of vessel wall"], ans:0 },
+    { q:"Thrombin during coagulation provides:", opts:["Formation of prothrombinase","Chain sequential activation","Formation of white thrombus","Activation of antithrombin III","Formation of fibrin"], ans:4 },
+    { q:"As a result of blood clotting, a blood clot is further subjected to:", opts:["Retraction and fibrinolysis","Activated by clotting factors","Polymerization","Hypercoagulation","Hypocoagulation"], ans:0 },
+    { q:"Antithrombin III is a blood substance that:", opts:["Promotes thrombocytopoiesis","Inhibits activity of coagulation system","Increases activity of coagulation system","Stimulates erythropoiesis","Promotes regeneration of vascular wall"], ans:1 },
+    { q:"The anticoagulation system includes substances called:", opts:["Anticoagulants","Pancreatic enzyme","Coagulation factor","Humoral factor","Platelet factors"], ans:0 },
+    { q:"Activity of anticoagulation system is provided by:", opts:["Heparin, antithrombin III","Thrombin, fibrin","Kallikrein","Plasmin","Urokinase"], ans:0 },
+    { q:"Activity of fibrinolysis system:", opts:["Heparin, antithrombin III","Thrombin, fibrin","Kallikrein","Plasminogen, urokinase","Immunoglobulins"], ans:3 },
+    { q:"Primary anticoagulation system provides:", opts:["Maintenance of blood liquid state via natural anticoagulants","Limiting spread of blood clots","Proteolytic lysis of fibrin","Restoration of vascular wall","Synthesis and release of coagulation factors"], ans:0 },
+    { q:"Secondary anticoagulation system provides:", opts:["Maintenance of blood liquid state","Limiting spread of blood clots during hemostasis","Proteolytic lysis of fibrin","Restoration of vascular wall","Synthesis of coagulation factors"], ans:1 },
+    { q:"Fibrinolysis system provides:", opts:["Maintenance of blood liquid state","Limiting spread of blood clots","Proteolytic lysis of fibrin","Restoration of vascular wall","Activation of coagulation factors"], ans:2 },
+    { q:"Heparin is synthesized in:", opts:["Liver","Basophilic blood and tissue cells","Fat cells of connective tissue","Kidneys","All of the above"], ans:4 },
+    { q:"Mechanism of action of antithrombin III:", opts:["Inhibition of liver enzymes","Inhibition of coagulation factors","Inhibition of mast cells","Activation of coagulation factors","Activation of plasminogen"], ans:1 },
+    { q:"Mechanism of action of heparin:", opts:["Inhibition of liver enzymes","Inhibition of prothrombinase formation","Inhibition of mast cells","Activation of coagulation factors","Activation of plasminogen"], ans:1 },
+    { q:"Antithrombin III and heparin are:", opts:["Inhibitors of liver enzymes","Anticoagulants of direct action","Plasminogen activators","Vitamin K-dependent coagulation factors","Platelet coagulation factors"], ans:1 },
+    { q:"Secondary inhibitors that slow clotting include:", opts:["Antithrombin III and heparin","Factor Castle","Plasminogen","Urokinase","Fibrin, factor Va, factor XIa"], ans:4 },
+    { q:"Fibrinolysis is activated under conditions:", opts:["Formation of a blood clot","Increasing activity of anticoagulation system","Decrease in activity of coagulation system","Stimulation of erythropoiesis","During regeneration of vascular wall"], ans:0 },
+    { q:"Mechanism of action of plasmin:", opts:["Inhibition of liver enzymes","Inhibition of prothrombinase formation","Inhibition of mast cells","Activation of coagulation factors","Lysis of fibrin"], ans:4 },
+    { q:"Plasmin is formed from:", opts:["Prothrombinases","Plasminogen","Mast cells","Coagulation factor","Fibrin"], ans:1 },
+    { q:"Conversion of plasminogen into plasmin occurs under influence of:", opts:["Prothrombinase, ATPase","Urokinase, streptokinase, staphylokinase","Mast cells","Coagulation factor","Fibrin, prothrombinase"], ans:1 },
+    { q:"What substances are the primary anticoagulants?", opts:["Antithrombin III and heparin","Heparin and plasmin","Stability factor and thrombin","Thromboplastin and vitamin K","Antithrombin III and Hageman factor"], ans:0 },
+    { q:"What substances are secondary anticoagulants?", opts:["Antithrombin III and heparin","Used coagulation factors","Stability factor and thrombin","Thromboplastin and vitamin K","Antithrombin III and Hageman factor"], ans:1 },
+    { q:"Effect of sympathetic nervous system on blood clotting:", opts:["Slows production of clotting factors","Inhibits prothrombinase formation","Activates plasma coagulation factors (hypercoagulable)","Accelerates fibrinolysis","Causes thrombocytopenia"], ans:2 },
+    { q:"Effect of parasympathetic nervous system on blood clotting:", opts:["Accelerates production of clotting factors","Slows coagulation, increases anticoagulant output","Activates plasma coagulation factors","Accelerates fibrinogen synthesis","Enhances platelet aggregation"], ans:1 },
+    { q:"The main function of fibrinolysis is:", opts:["Securing blood clot in vessel","Restoration of lumen clogged by blood clot","Conversion of fibrinogen to fibrin","Formation of prothrombinase","Polymerization of fibrin"], ans:1 },
+    { q:"The process of stopping bleeding is called cascade because:", opts:["Formation of a complex of factors","Chain of sequential activation of clotting factors","Activated thrombin","Activation of antithrombin III","Damage of vessel wall"], ans:1 },
+  ],
+  "Blood Groups & Transfusion": [
+    { q:"Agglutinogens are part of:", opts:["Plasma","Leukocytes","Erythrocytes","Neutrophils","Platelets"], ans:2 },
+    { q:"The basis of blood group is:", opts:["Different antigenic characteristics of blood cells","Different types of leukocytes","Presence of mast cells","Activation of coagulation factors","Activation of fibrin"], ans:0 },
+    { q:"Antigens A and B are called:", opts:["Agglutinogens","Agglutinins","Fibrinolysins","Enzymes","Leukotrienes"], ans:0 },
+    { q:"Antibodies alpha and beta are called:", opts:["Agglutinogens","Agglutinins","Fibrinolysins","Enzymes","Leukotrienes"], ans:1 },
+    { q:"Antibodies alpha and beta determining blood group are found:", opts:["On surface of red blood cells","In blood plasma","In lymph","In cerebrospinal fluid","On surface of enterocytes"], ans:1 },
+    { q:"The same antigens and antibodies in blood of same person:", opts:["Occur in 85% of people","Occur in 15% of people","Rare","Never meet","Occur in 5% of people"], ans:3 },
+    { q:"Meeting of same antigens and antibodies in blood:", opts:["Causes agglutination reaction","Causes allergic reaction","Causes inflammatory reaction","Activates fibrinolysis","Causes antithrombin III activation"], ans:0 },
+    { q:"For I blood group ABO, typical is:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen A on RBCs","Antigen B on RBCs","No antigens on RBCs"], ans:4 },
+    { q:"For II blood group ABO, typical is:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen A on RBCs","Antigen B on RBCs","No antigens A and B on RBCs"], ans:2 },
+    { q:"For III blood group ABO, typical is:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen A on RBCs","Antigen B on RBCs","No antigens A and B on RBCs"], ans:3 },
+    { q:"For IV blood group ABO, typical is:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen A on RBCs","Antigen B on RBCs","No antigens A and B on RBCs"], ans:1 },
+    { q:"Rh(+) blood group is characterized by:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen D on RBCs","No antigen D on RBCs","No antigens A and B on RBCs"], ans:2 },
+    { q:"Rh(-) blood group is characterized by:", opts:["Antigens A and B in plasma","Antigens A and B on RBCs","Antigen D on RBCs","No antigen D on RBCs","No antigens A and B on RBCs"], ans:3 },
+    { q:"For I blood group ABO, agglutinins:", opts:["Alpha and beta agglutinins in plasma","Alpha and beta on RBCs","Alpha agglutinins in plasma","Beta agglutinins in plasma","Absence of alpha and beta in plasma"], ans:0 },
+    { q:"For II blood group ABO, agglutinins:", opts:["Alpha and beta agglutinins in plasma","Alpha and beta on RBCs","Alpha agglutinins in plasma","Beta agglutinins in plasma","Absence of alpha and beta in plasma"], ans:3 },
+    { q:"For III blood group ABO, agglutinins:", opts:["Alpha and beta agglutinins in plasma","Alpha and beta on RBCs","Alpha agglutinins in plasma","Beta agglutinins in plasma","Absence of alpha and beta in plasma"], ans:2 },
+    { q:"For IV blood group ABO, agglutinins:", opts:["Alpha and beta agglutinins in plasma","Alpha and beta on RBCs","Alpha agglutinins in plasma","Beta agglutinins in plasma","Absence of alpha and beta in plasma"], ans:4 },
+    { q:"For IV blood group Rh(+), characteristic:", opts:["Antigens A, B, D in plasma","Antigens A and D on RBCs","Antigens A, B, D on RBCs","Antigens B and D on RBCs","Only antigen D on RBCs"], ans:2 },
+    { q:"For IV blood ABO Rh(-), typical:", opts:["Antigens A, B, D in plasma","Antigens A and D on RBCs","Antigens A, B on RBCs","Antigens B and D on RBCs","Only antigen D on RBCs"], ans:2 },
+    { q:"For group III blood ABO Rh(-), typical:", opts:["Antigens A, B, D in plasma","Antigen B on RBCs","Antigens A, B, D on RBCs","Antigens B and D on RBCs","Only antigen D on RBCs"], ans:1 },
+    { q:"For group III blood ABO Rh(+), typical:", opts:["Antigens A, B, D in plasma","Antigens A and D on RBCs","Antigens A, B, D on RBCs","Antigens B and D on RBCs","Only antigen D on RBCs"], ans:3 },
+    { q:"For I blood group ABO Rh(-), typical:", opts:["Antigens A, B, D in plasma","Antigens A and D on RBCs","Antigens A, B, D on RBCs","Antigens B and D on RBCs","No antigens on RBCs"], ans:4 },
+    { q:"For I blood group ABO Rh(+), characteristic:", opts:["Antigens A, B, D in plasma","Antigens A and D on RBCs","Antigens A, B, D on RBCs","Antigens B and D on RBCs","Only antigen D on RBCs"], ans:4 },
+    { q:"Blood group I ABO contains:", opts:["Agglutinogen B and agglutinin alpha","Agglutinogen A and agglutinin beta","Agglutinogens A and B","Agglutinogen B and agglutinin alpha","Agglutinins alpha and beta"], ans:4 },
+    { q:"Blood group II ABO contains:", opts:["Agglutinogen B and agglutinin alpha","Agglutinogen A and agglutinin beta","Agglutinogens A and B","Agglutinogen A and agglutinin alpha","Agglutinins alpha and beta"], ans:1 },
+    { q:"Blood group III ABO contains:", opts:["Agglutinogen B and agglutinin alpha","Agglutinogen A and agglutinin beta","Agglutinogens A and B","Agglutinogens A and B and agglutinin alpha","Agglutinins alpha and beta"], ans:0 },
+    { q:"Blood group IV ABO contains:", opts:["Agglutinogen B and agglutinin alpha","Agglutinogen A and agglutinin beta","Agglutinogens A and B","Agglutinogens A and B and agglutinin alpha","Agglutinins alpha and beta"], ans:2 },
+    { q:"Zoliclon anti-A is an artificial serum containing:", opts:["Agglutinins beta","Fibrinogen","Agglutinins alpha","Anti-rhesus agglutinins","Calmodulin"], ans:2 },
+    { q:"Zoliclon anti-B is an artificial serum containing:", opts:["Agglutinins beta","Fibrinogen","Agglutinins alpha","Anti-rhesus agglutinins","Calmodulin"], ans:0 },
+    { q:"First erroneous transfusion of Rh(+) blood to Rh(-) recipient causes:", opts:["Acidosis","Coagulation","Formation of anti-rhesus agglutinins","Vascular-platelet hemostasis","Alkalosis"], ans:2 },
+    { q:"Repeated erroneous transfusion of Rh(+) blood to Rh(-) recipient causes:", opts:["Acidosis","Bleeding","Formation of anti-rhesus agglutinins","Vascular-platelet hemostasis","Hemo-transfusion shock"], ans:4 },
+    { q:"Agglutination occurs at meeting of:", opts:["Agglutinogen A and agglutinin alpha","Agglutinogen B and agglutinin alpha","Agglutinogen A and agglutinin beta (no reaction)","Agglutinogen Rh and agglutinin beta","Agglutinogen Rh and agglutinin alpha"], ans:0 },
+    { q:"Rh conflict in mother-fetus system is possible:", opts:["1st pregnancy, mother Rh(+), fetus Rh(-)","2nd pregnancy, mother Rh(-), fetus Rh(+)","1st pregnancy, mother Rh(-), fetus Rh(+)","1st pregnancy, mother and fetus IV Rh(+)","2nd pregnancy, mother Rh(+), father Rh(-), fetus Rh(+)"], ans:1 },
+    { q:"Agglutination with anti-B and anti-D, negative with anti-A. Blood group:", opts:["Group I Rh(+)","Group II Rh(-)","Group III Rh(+)","Group IV Rh(+)","Group II Rh(+)"], ans:2 },
+    { q:"Agglutination with anti-A, negative with anti-B and anti-D. Blood group:", opts:["Group I Rh(+)","Group II Rh(-)","Group III Rh(+)","Group IV Rh(+)","Group II Rh(+)"], ans:1 },
+    { q:"Agglutination with anti-A, anti-B, anti-D. Blood group:", opts:["Group I Rh(+)","Group II Rh(-)","Group III Rh(+)","Group IV Rh(+)","Group II Rh(+)"], ans:3 },
+    { q:"Agglutination with anti-B, negative with anti-A and anti-D. Blood group:", opts:["Group I Rh(+)","Group II Rh(-)","Group III Rh(-)","Group IV Rh(+)","Group II Rh(+)"], ans:2 },
+    { q:"No agglutination with anti-A and anti-B, agglutination with anti-D. Blood group:", opts:["Group I Rh(+)","Group II Rh(-)","Group III Rh(-)","Group IV Rh(+)","Group II Rh(+)"], ans:0 },
+    { q:"To prevent agglutination in transfusion, it is necessary to:", opts:["Determine donor's blood group AB0 and Rh","Determine recipient's blood group AB0 and Rh","Bio-compatibility test","Individual compatibility test","Do all of the above"], ans:4 },
+    { q:"In a single blood transfusion, volume should not exceed:", opts:["200 ml","150 ml","1500 ml","15-20 ml","500 ml"], ans:0 },
+    { q:"For individual compatibility test, blood transfused in amount:", opts:["5-7 ml","10-15 ml","1500 ml","15-20 ml","500 ml"], ans:1 },
+    { q:"To determine blood groups, used:", opts:["Synthetic zoliclone","Chemical reagent","Hemometer Sali","Spectrophotometry","Glucometer"], ans:0 },
+    { q:"To determine Rh system group:", opts:["Saline","Plasma-substituting solutions","Synthetic zoliclone anti-A and anti-B","Synthetic zoliclone anti-D","All of the above"], ans:3 },
+    { q:"Anti-rhesus agglutinins are formed after transfusion of:", opts:["Rh(+) blood to Rh(-) recipient","Rh(+) blood to Rh(+) recipient","Rh(-) blood to Rh(-) recipient","Rh(-) to universal recipient","Rh(+) to universal recipient"], ans:0 },
+    { q:"The cause of Rh conflict in re-pregnancy:", opts:["Mother Rh(+), fetal Rh(-)","During childbirth, coagulation activity increases","Mother Rh(-) and fetal Rh(+)","Mother IV group ABO, fetus I","Mother I group, fetus IV"], ans:2 },
+    { q:"Blood transfusion considerations:", opts:["Donor's blood type AB0 and Rh","Volume of transfused blood","Recipient's blood group AB0 and Rh","Complaints during transfusion","All of the above"], ans:4 },
+  ],
+  "Hematopoiesis": [
+    { q:"Process of formation of new red blood cells in bone marrow:", opts:["Myelopoiesis","Leucopoiesis","Erythropoiesis","Thrombopoiesis","Lymphopoiesis"], ans:2 },
+    { q:"Process of formation of new platelets in bone marrow:", opts:["Myelopoiesis","Leucopoiesis","Erythropoiesis","Thrombopoiesis","Lymphopoiesis"], ans:3 },
+    { q:"Process of formation of new leukocytes in bone marrow:", opts:["Myelopoiesis","Leucopoiesis","Erythropoiesis","Thrombopoiesis","Lymphopoiesis"], ans:1 },
+    { q:"Process of lymphocyte formation in bone marrow:", opts:["Myelopoiesis","Leucopoiesis","Erythropoiesis","Thrombopoiesis","Lymphopoiesis"], ans:4 },
+    { q:"Maturation of granulocytes and monocytes is called:", opts:["Myelopoiesis","Leucopoiesis","Erythropoiesis","Thrombopoiesis","Lymphopoiesis"], ans:0 },
+    { q:"Main organ where formation of blood cells occurs:", opts:["Liver","Kidneys","Pituitary","Marrow","Spleen"], ans:3 },
+    { q:"Main organ where destruction of red blood cells occurs:", opts:["Liver","Kidneys","Pituitary","Marrow","Spleen"], ans:4 },
+    { q:"Main organ synthesizing plasma coagulation factors:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:0 },
+    { q:"Main organ synthesizing heparin:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:0 },
+    { q:"Main organ synthesizing antithrombin III:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:0 },
+    { q:"Main organ synthesizing fibrinogen:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:0 },
+    { q:"Main organ synthesizing prothrombin:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:0 },
+    { q:"Erythropoietin secretion mainly occurs in:", opts:["Liver","Kidneys","Pituitary","Hypothalamus","Sex glands"], ans:1 },
+    { q:"The factor stimulating erythropoiesis:", opts:["Erythropoietin","Vitamin K","Female sex hormone","Antidiuretic hormone","Kallikrein"], ans:0 },
+  ],
+  "Blood Volume & Circulation": [
+    { q:"Blood loss in the body provides:", opts:["Violation of trophic tissue nutrients","Increased blood pressure","Hypoxia of the tissues","Blood clotting is disturbed","Blood pH decreases"], ans:2 },
+    { q:"Blood loss changes the parameter of homeostasis:", opts:["Oncotic pressure","Glucose level","pH","Nutrient levels","Blood volume"], ans:4 },
+    { q:"The normal number of leukocytes in blood:", opts:["4-5×10¹²/l","180-400×10⁶/l","6-8×10⁶/l","10-15×10⁶/l","39-47×10¹²/l"], ans:2 },
+    { q:"The normal number of RBCs in men:", opts:["4-5×10¹²/l","180-400×10⁶/l","4-11×10⁶/l","10-15×10⁶/l","39-47×10¹²/l"], ans:0 },
+    { q:"The normal number of RBCs in women:", opts:["4-5×10¹²/l","180-400×10⁶/l","4-11×10⁶/l","10-15×10⁶/l","39-47×10¹²/l"], ans:4 },
+    { q:"Hypovolemia is the decrease in:", opts:["Daily volume of urine","Osmotic pressure of blood","Amount of RBCs and hemoglobin","Circulating blood volume","Sweat volume per unit time"], ans:3 },
+    { q:"With a decrease in volume of circulating blood, self-regulation mechanisms started:", opts:["Change of breathing and heart rate","Deposition of blood and heart rate change","Release of blood from depot and vasoconstriction","Blood ejection from depot and vasodilation","Buffer systems of blood"], ans:2 },
+    { q:"A solution having same osmotic pressure as blood:", opts:["Electrolytic","Colloidal","Isotonic","Hypertonic","Hypotonic"], ans:2 },
+    { q:"A solution with higher osmotic pressure than blood:", opts:["Electrolytic","Colloidal","Isotonic","Hypertonic","Hypotonic"], ans:3 },
+    { q:"A solution with lower osmotic pressure than blood:", opts:["Electrolytic","Colloidal","Isotonic","Hypertonic","Hypotonic"], ans:4 },
+    { q:"Plasma proteins of blood create pressure:", opts:["Osmotic","Hydrostatic","Hemodynamic","Oncotic","Filtration"], ans:3 },
+    { q:"Oncotic pressure of blood plasma is mainly created by:", opts:["Albumins","Globulins","Fibrinogen","Sodium and chlorine ions","Glucose"], ans:0 },
+    { q:"Oncotic blood pressure plays role in:", opts:["Transport of proteins between blood and tissues","Movement of water between blood and tissues","Maintaining blood pH","Changes in hydrostatic pressure","Oxygen transport"], ans:1 },
+    { q:"The osmotic pressure of blood plasma basically creates:", opts:["Sodium and chlorine ions","Potassium and calcium","Bicarbonate and phosphates","Magnesium and iron","Hydrogen and anions HCO3-"], ans:0 },
+    { q:"Intravenous infusion that will NOT change osmotic pressure:", opts:["Glucose 40%","Sodium chloride 0.2%","Calcium chloride 20%","Sodium chloride 0.9%","Magnesium chloride 3%"], ans:3 },
+    { q:"Calcium ions are involved in:", opts:["Regulation of oncotic blood pressure","Coagulation","Regulation of gastric secretion","Formation of vitamin D","Ensuring growth of cartilage"], ans:1 },
+    { q:"Isotonic blood plasma sodium chloride solution:", opts:["0.3%","0.9%","1.2%","3%","9%"], ans:1 },
+    { q:"Homeostasis is:", opts:["Dissolution of clot and prevention of thromboembolism","Restoration of damaged vascular wall","Preservation of liquid state of blood","Maintaining parameters of body's liquid environment","Maintaining circulating blood volume via blood clot"], ans:3 },
+    { q:"Fibrinolysis is:", opts:["Dissolving the clot and restoring vessel lumen","Restoration of the damaged vascular wall","Preservation of liquid state of blood","Maintaining parameters of body's liquid environment","Maintaining circulating blood volume via blood clot"], ans:0 },
+  ],
+};
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let currentQ = 0, questions = [], answers = [], mode = '', category = '';
+let timerInt = null, seconds = 0;
+let sessionCompleted = JSON.parse(localStorage.getItem('blood_done') || '{}');
+
+const LETTERS = ['A','B','C','D','E','F'];
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+function init() {
+  const allQ = Object.values(CATEGORIES).flat();
+  document.getElementById('totalQNum').textContent = allQ.length;
+  document.getElementById('catNum').textContent = Object.keys(CATEGORIES).length;
+  updateDoneCount();
+  renderCategories();
+}
+
+function updateDoneCount() {
+  const done = Object.values(sessionCompleted).reduce((a,b)=>a+b,0);
+  document.getElementById('doneNum').textContent = done;
+}
+
+function renderCategories() {
+  const grid = document.getElementById('catGrid');
+  grid.innerHTML = '';
+  for (const [name, qs] of Object.entries(CATEGORIES)) {
+    const done = sessionCompleted[name] || 0;
+    const pct = Math.round((done/qs.length)*100);
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.innerHTML = `
+      <div class="cat-name">${name}</div>
+      <div class="cat-count">${qs.length} questions • ${pct}% done</div>
+      <div class="cat-progress"><div class="cat-progress-fill" style="width:${pct}%"></div></div>
+    `;
+    card.onclick = () => startCategory(name);
+    grid.appendChild(card);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// START QUIZ
+// ─────────────────────────────────────────────────────────────
+function startCategory(name) {
+  category = name; mode = 'category';
+  questions = [...CATEGORIES[name]].map((q,i)=>({...q,origIdx:i}));
+  shuffle(questions);
+  beginQuiz();
+}
+
+function startMode(m) {
+  mode = m; category = 'All Categories';
+  const allQ = Object.entries(CATEGORIES).flatMap(([cat,qs])=>qs.map(q=>({...q,cat})));
+  questions = shuffle([...allQ]);
+  if (m === 'test') questions = questions.slice(0,30);
+  beginQuiz();
+}
+
+function beginQuiz() {
+  currentQ = 0; answers = new Array(questions.length).fill(null);
+  seconds = 0;
+  showScreen('quiz');
+  if (mode === 'test') { document.getElementById('timer').style.display='block'; startTimer(); }
+  else { document.getElementById('timer').style.display='none'; }
+  renderQ();
+}
+
+function shuffle(arr) { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr; }
+
+// ─────────────────────────────────────────────────────────────
+// RENDER QUESTION
+// ─────────────────────────────────────────────────────────────
+function renderQ() {
+  const q = questions[currentQ];
+  const total = questions.length;
+  document.getElementById('qNum').textContent = `Question ${currentQ+1}`;
+  document.getElementById('quizMeta').textContent = `${category} • ${currentQ+1}/${total}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressFill').style.width = `${((currentQ)/total)*100}%`;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.opts.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+
+  // restore state if revisiting
+  const fp = document.getElementById('feedbackPill');
+  fp.className = 'feedback-pill'; fp.style.display='none';
+  if (answers[currentQ] !== null) restoreAnswerState();
+
+  // nav buttons
+  document.getElementById('prevBtn').style.display = currentQ > 0 ? 'block' : 'none';
+  const isLast = currentQ === total - 1;
+  document.getElementById('nextBtn').style.display = isLast ? 'none' : 'block';
+  document.getElementById('submitBtn').style.display = isLast ? 'block' : 'none';
+}
+
+function restoreAnswerState() {
+  const q = questions[currentQ];
+  const userAns = answers[currentQ];
+  const opts = document.querySelectorAll('.option-btn');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === userAns && i !== q.ans) btn.classList.add('wrong');
+    else btn.classList.add('dimmed');
+  });
+  const fp = document.getElementById('feedbackPill');
+  if (userAns === q.ans) { fp.textContent = '✓ Correct!'; fp.className = 'feedback-pill correct'; }
+  else { fp.textContent = `✗ Correct: ${LETTERS[q.ans]}`; fp.className = 'feedback-pill wrong'; }
+}
+
+function selectAnswer(idx) {
+  if (answers[currentQ] !== null) return;
+  answers[currentQ] = idx;
+  const q = questions[currentQ];
+  const opts = document.querySelectorAll('.option-btn');
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === idx && i !== q.ans) btn.classList.add('wrong');
+    else btn.classList.add('dimmed');
+  });
+  const fp = document.getElementById('feedbackPill');
+  if (idx === q.ans) { fp.textContent = '✓ Correct!'; fp.className = 'feedback-pill correct'; }
+  else { fp.textContent = `✗ Correct: ${LETTERS[q.ans]}. ${q.opts[q.ans]}`; fp.className = 'feedback-pill wrong'; }
+}
+
+function nextQ() {
+  if (currentQ < questions.length - 1) { currentQ++; renderQ(); }
+}
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQ(); }
+}
+function submitQuiz() { showResultsScreen(); }
+
+// ─────────────────────────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = `${m}:${s}`;
+    el.className = seconds > 1500 ? 'timer urgent' : 'timer';
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInt); }
+function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+// ─────────────────────────────────────────────────────────────
+// RESULTS
+// ─────────────────────────────────────────────────────────────
+function showResultsScreen() {
+  stopTimer();
+  const correct = answers.filter((a,i)=>a===questions[i].ans).length;
+  const wrong = answers.filter(a=>a!==null).length - correct;
+  const skipped = answers.filter(a=>a===null).length;
+  const pct = Math.round((correct/questions.length)*100);
+
+  // update session done
+  if (mode === 'category') {
+    const prev = sessionCompleted[category] || 0;
+    sessionCompleted[category] = Math.max(prev, correct);
+    localStorage.setItem('blood_done', JSON.stringify(sessionCompleted));
+  }
+  updateDoneCount(); renderCategories();
+
+  document.getElementById('trophy').textContent = pct >= 80 ? '🏆' : pct >= 60 ? '🎯' : '📚';
+  document.getElementById('scoreDisplay').textContent = pct + '%';
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong + (skipped ? ` (+${skipped} skipped)` : '');
+  document.getElementById('timeTaken').textContent = formatTime(seconds);
+  showScreen('results');
+}
+
+function showResults() { showScreen('results'); }
+
+function reviewAnswers() {
+  const container = document.getElementById('reviewContainer');
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const uAns = answers[qi];
+    const correct = uAns === q.ans;
+    const div = document.createElement('div');
+    div.className = `review-item ${correct ? 'r-correct' : 'r-wrong'}`;
+    let html = `<div class="review-q"><span style="color:${correct?'var(--green)':'var(--red)'};">${correct?'✓':'✗'}</span> Q${qi+1}. ${q.q}</div>`;
+    q.opts.forEach((opt, i) => {
+      let cls = 'ro-neutral', badges = '';
+      if (i === q.ans) { cls = 'ro-correct'; badges += `<span class="review-badge badge-correct">✓ Correct</span>`; }
+      if (i === uAns && i !== q.ans) { cls = 'ro-wrong'; badges += `<span class="review-badge badge-your">Your Answer</span>`; }
+      if (i === uAns && i === q.ans) { badges += `<span class="review-badge badge-your">Your Answer</span>`; }
+      html += `<div class="review-opt ${cls}">${LETTERS[i]}. ${opt}${badges}</div>`;
+    });
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+  showScreen('review');
+}
+
+// ─────────────────────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────────────────────
+function showScreen(id) {
+  ['home','quiz','results','review'].forEach(s=>document.getElementById(s).style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+function goHome() {
+  stopTimer();
+  showScreen('home');
+  document.getElementById('prevBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('submitBtn').style.display='none';
+}
+
+// ─────────────────────────────────────────────────────────────
+// RUN
+// ─────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
